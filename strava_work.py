@@ -1,26 +1,30 @@
 from stravalib import Client
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
+import json
 
 MY_STRAVA_CLIENT_ID = 205979
 MY_STRAVA_CLIENT_SECRET = '373faaa9c6a52f8c724469ad007b8567f2653785'
 
-client = Client()
-url = client.authorization_url(
-    client_id=MY_STRAVA_CLIENT_ID,
-    redirect_uri='http://127.0.0.1' ,
-)
+
 renew = 0
 if renew:
+    client = Client()
+    url = client.authorization_url(
+        client_id=MY_STRAVA_CLIENT_ID,
+        redirect_uri='http://127.0.0.1' ,
+    )
     print(url)
 
     exit()
 
 get_token = 0
 if get_token:
+    client = Client()
     token_response = client.exchange_code_for_token(
         client_id=MY_STRAVA_CLIENT_ID, client_secret=MY_STRAVA_CLIENT_SECRET,
-        code='286f0e53680f6288fde4e5766ff10389285ecc28'
+        code='37250ab83fe86ca1070470f2b9a3409d42e7685b'
     )
     # The token response above contains both an access_token and a refresh token.
     access_token = token_response["access_token"]
@@ -88,10 +92,15 @@ for i, activity in enumerate(activities):
     print(data)
     data_t = np.transpose(data, [1,0])
     print(data_t)
-    plt.plot(data_t[1,:], data_t[0,:])
-    plt.axes().set_aspect(aspect = 'equal')
-    plt.show()
-    # plt.plot(streams["grade_smooth"].data)
+    # plt.plot(data_t[1,:], data_t[0,:])
+    # plt.axes().set_aspect(aspect = 'equal')
+    # plt.show()
+    # # plt.plot(streams["grade_smooth"].data)
     # plt.plot(streams["altitude"].data)
     # plt.show()
-    exit()
+
+    # df.to_csv(f"{activity.type} {activity.id}.csv")
+    with open(f"{activity.type} {activity.id}.txt", 'w') as f:
+        data = {v: streams[v].data for v in streams}
+        json.dump(data, f, indent=2)
+    # exit()
